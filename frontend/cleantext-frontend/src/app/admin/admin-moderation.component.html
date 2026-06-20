@@ -1,0 +1,108 @@
+<div class="admin-page">
+  <div class="cards-grid">
+
+    <!-- STATS CARD -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Moderation overview</h2>
+        <button (click)="loadStats()" [disabled]="loadingStats">
+          {{ loadingStats ? 'Refreshing...' : 'Refresh stats' }}
+        </button>
+      </div>
+
+      <p *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</p>
+
+      <div *ngIf="stats" class="stats-grid">
+        <div class="stat">
+          <span class="label">Total messages</span>
+          <span class="value">{{ stats.totalMessages }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Clean</span>
+          <span class="value">{{ stats.cleanMessages }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Toxic</span>
+          <span class="value">{{ stats.toxicMessages }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Toxic rate</span>
+          <span class="value">{{ toxicPercent() }}</span>
+        </div>
+      </div>
+
+      <p *ngIf="!stats && !errorMsg && !loadingStats" class="info">
+        No stats yet.
+      </p>
+    </div>
+
+    <!-- FLAGGED MESSAGES CARD -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Flagged messages</h2>
+        <button (click)="loadFlagged()" [disabled]="loadingFlagged">
+          {{ loadingFlagged ? 'Refreshing...' : 'Refresh list' }}
+        </button>
+      </div>
+
+      <p *ngIf="actionError" class="error-msg">{{ actionError }}</p>
+
+      <p *ngIf="loadingFlagged" class="info">
+        Loading flagged messages...
+      </p>
+
+      <p *ngIf="!loadingFlagged && flagged.length === 0" class="info">
+        No pending toxic messages. 🎉
+      </p>
+
+      <ul *ngIf="flagged.length > 0" class="flagged-list">
+        <li *ngFor="let m of flagged">
+          <div class="flag-main">
+            <div class="flag-header">
+              <span class="sender">{{ '@' + m.senderUsername }}</span>
+              <span class="time">
+                {{ m.createdAt | date: 'short' }}
+              </span>
+            </div>
+
+            <div class="flag-context" *ngIf="m.context">
+              {{ m.context }}
+            </div>
+
+            <div class="flag-text">
+              <span class="original" *ngIf="m.content">
+                "{{ m.content }}"
+              </span>
+              <span class="clean" *ngIf="m.cleanContent">
+                → "{{ m.cleanContent }}"
+              </span>
+            </div>
+
+            <div class="flag-reason" *ngIf="m.flagReason">
+              Reason: {{ m.flagReason }}
+            </div>
+          </div>
+
+          <div class="flag-actions">
+            <button
+              class="warn-btn"
+              (click)="onWarn(m)"
+              [disabled]="actingOnId === m.id"
+            >
+              {{ actingOnId === m.id ? 'Warning...' : 'Warn user' }}
+            </button>
+
+            <button
+              class="block-btn"
+              (click)="onBlock(m)"
+              [disabled]="actingOnId === m.id"
+            >
+              {{ actingOnId === m.id ? 'Blocking...' : 'Block user' }}
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</div>

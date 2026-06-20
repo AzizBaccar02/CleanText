@@ -1,0 +1,46 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>{{ isLoginMode ? 'Login' : 'Register' }}</h2>
+
+    <form (ngSubmit)="onSubmit()">
+      <input
+        type="text"
+        placeholder="Username"
+        [(ngModel)]="username"
+        name="username"
+        required
+      />
+
+      <input
+        type="password"
+        placeholder="Password"
+        [(ngModel)]="password"
+        name="password"
+        required
+      />
+
+      <input
+        *ngIf="!isLoginMode"
+        type="password"
+        placeholder="Confirm Password"
+        [(ngModel)]="confirmPassword"
+        name="confirmPassword"
+        required
+        />
+
+        <p *ngIf="!isLoginMode" class="hint">
+            You will be registered as a normal user (ROLE_USER).
+        </p>
+
+      <button type="submit" [disabled]="loading">
+        {{ isLoginMode ? 'Login' : 'Register' }}
+      </button>
+    </form>
+
+    <p *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</p>
+
+    <button type="button" class="switch-btn" (click)="switchMode()">
+      {{ isLoginMode ? 'Create account' : 'I already have an account' }}
+    </button>
+  </div>
+</div>

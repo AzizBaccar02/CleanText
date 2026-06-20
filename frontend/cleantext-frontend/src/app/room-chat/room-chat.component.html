@@ -1,0 +1,118 @@
+<div class="chat-container">
+  <div class="chat-card">
+    <!-- HEADER -->
+    <div class="chat-header">
+      <button class="back-btn" routerLink="/rooms">
+        ←
+      </button>
+
+      <div class="title-area">
+        <h2>Room {{ roomId }}</h2>
+        <p class="subtitle">Chat with your room members</p>
+      </div>
+
+      <button
+        class="refresh-btn"
+        (click)="loadMessages()"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Refreshing...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="messages-area">
+      <div *ngIf="errorMsg" class="error">
+        {{ errorMsg }}
+      </div>
+
+      <div *ngIf="!errorMsg && !loading && messages.length === 0" class="empty">
+        No messages yet. Start the conversation 
+      </div>
+
+      <ng-container *ngFor="let msg of messages">
+        <div
+          class="msg-row"
+          [ngClass]="{ right: isMine(msg), left: !isMine(msg) }"
+        >
+          <div class="bubble" [ngClass]="{ voice: isVoice(msg) }">
+            <div class="meta">
+              <span class="sender">
+                {{ msg.senderUsername || 'User' }}
+              </span>
+              <span class="time" *ngIf="msg.createdAt">
+                {{ msg.createdAt | date: 'shortTime' }}
+              </span>
+            </div>
+
+            <!-- TEXT MESSAGE -->
+            <div class="content" *ngIf="!isVoice(msg)">
+                <span [ngClass]="{ 'flagged': msg.clean === false }">
+                    {{ msg.clean !== false ? msg.content : (msg.cleanContent || 'Message moderated') }}
+                </span>
+
+                <small
+                    *ngIf="msg.clean === false && msg.flagReason"
+                    class="flag-reason">
+                    {{ msg.flagReason }}
+                </small>
+            </div>
+
+            <!-- VOICE MESSAGE -->
+            <div class="content" *ngIf="isVoice(msg)">
+              <audio
+                *ngIf="msg.audioUrl"
+                [src]="getAudioUrl(msg)"
+                controls
+              ></audio>
+              <span *ngIf="!msg.audioUrl">[voice message]</span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- INPUT AREA -->
+    <div class="input-area">
+      <!-- TEXT -->
+      <div class="text-row">
+        <input
+          type="text"
+          placeholder="Type a message..."
+          [(ngModel)]="newMessage"
+          [disabled]="sending || sendingVoice"
+          (keyup.enter)="sendText()"
+        />
+        <button
+          class="send-btn"
+          (click)="sendText()"
+          [disabled]="sending || !newMessage.trim()"
+        >
+          {{ sending ? 'Sending...' : 'Send' }}
+        </button>
+      </div>
+
+      <!-- VOICE -->
+      <div class="voice-row">
+        <label class="file-label">
+          <input
+            type="file"
+            accept="audio/*"
+            (change)="onFileSelected($event)"
+          />
+          <span>
+            {{ selectedFile?.name || 'Choose audio file...' }}
+          </span>
+        </label>
+
+        <button
+          class="voice-btn"
+          (click)="sendVoice()"
+          [disabled]="sendingVoice || !selectedFile"
+        >
+          {{ sendingVoice ? 'Sending...' : 'Send voice' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

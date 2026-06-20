@@ -1,0 +1,88 @@
+<div class="convs-container">
+  <div class="convs-card">
+    <!-- HEADER -->
+    <div class="convs-header">
+      <h2>Your Conversations</h2>
+      <button type="button" (click)="loadConversations()" [disabled]="loading">
+        {{ loading ? 'Refreshing...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="top-row">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by name..."
+        [(ngModel)]="searchTerm"
+      />
+    </div>
+
+    <!-- START NEW CONVERSATION BY USER ID -->
+    <div class="new-conv-row">
+      <span class="label">
+        Start a new conversation (user id):
+      </span>
+
+      <input
+        type="number"
+        class="new-conv-input"
+        [(ngModel)]="newUserId"
+        placeholder="User id…"
+        min="1"
+      />
+
+      <button
+        type="button"
+        class="new-conv-btn"
+        (click)="startConversation()"
+        [disabled]="starting || !newUserId"
+      >
+        {{ starting ? 'Starting…' : 'Start' }}
+      </button>
+    </div>
+
+    <!-- INFO / ERROR -->
+    <p *ngIf="loading" class="info">Loading conversations...</p>
+    <p *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</p>
+    <p
+      *ngIf="!loading && filteredConversations.length === 0 && !errorMsg"
+      class="info"
+    >
+      No conversations yet. Start chatting with your classmates!
+    </p>
+
+    <!-- LIST -->
+    <ul *ngIf="filteredConversations.length > 0" class="convs-list">
+      <li
+        *ngFor="let conv of filteredConversations"
+        (click)="openConversation(conv)"
+      >
+        <div class="conv-main">
+          <span class="conv-title">
+            {{ displayTitle(conv) }}
+          </span>
+
+          <span class="conv-meta">
+            <ng-container *ngIf="conv.lastMessagePreview">
+              {{ conv.lastMessagePreview }} •
+            </ng-container>
+            <ng-container *ngIf="conv.lastMessageTime">
+              {{ conv.lastMessageTime | date: 'short' }}
+            </ng-container>
+          </span>
+        </div>
+
+        <div class="conv-right">
+          <span
+            *ngIf="conv.unreadCount && conv.unreadCount > 0"
+            class="badge"
+          >
+            {{ conv.unreadCount }}
+          </span>
+          <span class="arrow">›</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>

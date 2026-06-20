@@ -1,0 +1,42 @@
+<div class="rooms-container">
+  <div class="rooms-card">
+    <div class="rooms-header">
+      <h2>Your Rooms</h2>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          (click)="loadRooms()"
+          [disabled]="loading || creating">
+          Refresh
+        </button>
+
+        <button
+          type="button"
+          (click)="createRoom()"
+          [disabled]="creating || loading">
+          + Create Room
+        </button>
+      </div>
+    </div>
+
+    <p *ngIf="loading" class="info">Loading rooms...</p>
+    <p *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</p>
+    <p *ngIf="!loading && rooms.length === 0 && !errorMsg" class="info">
+      No rooms yet. Ask your teacher to add some or create via backend.
+    </p>
+
+    <ul *ngIf="rooms.length > 0" class="rooms-list">
+      <li *ngFor="let room of rooms" (click)="openRoom(room)">
+        <div class="room-main">
+          <span class="room-name">{{ room.name }}</span>
+          <span class="room-meta">
+            by {{ room.createdByUsername }} •
+            {{ room.createdAt | date: 'short' }}
+          </span>
+        </div>
+        <span class="room-arrow">›</span>
+      </li>
+    </ul>
+  </div>
+</div>

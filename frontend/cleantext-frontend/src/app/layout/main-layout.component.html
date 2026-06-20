@@ -1,0 +1,46 @@
+<div class="layout-root">
+  <header class="top-nav">
+    <div class="brand" (click)="goToRooms()">
+      <span class="logo-text">CleanText</span>
+    </div>
+
+    <nav class="nav-links">
+      <a
+        routerLink="/rooms"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Rooms
+      </a>
+
+      <a
+        routerLink="/conversations"
+        routerLinkActive="active"
+      >
+        Conversations
+      </a>
+
+      <!--  New Admin link -->
+      <a
+        routerLink="/admin"
+        routerLinkActive="active"
+      >
+        Admin
+      </a>
+    </nav>
+
+    <!-- pushes username + logout to the right -->
+    <div class="spacer"></div>
+
+    <div class="right-actions">
+      <span *ngIf="username as u" class="user">{{ '@' + u }}</span>
+      <button type="button" class="logout-btn" (click)="onLogout()">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="page-body">
+    <router-outlet></router-outlet>
+  </main>
+</div>
